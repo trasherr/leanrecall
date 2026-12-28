@@ -1,0 +1,28 @@
+# LeanRecall configuration for a fresh install.
+# Every option, with defaults and comments, is documented in config.example.toml
+# in this folder. Relative paths resolve against this file's folder.
+
+[server]
+port = 8083
+
+[storage]
+# Empty = %LOCALAPPDATA%\LeanRecall
+data_dir = ""
+
+[load_gate]
+enabled = true
+max_cpu_pct = 30
+max_gpu_pct = 30
+hysteresis_pct = 10
+sample_s = 5
+pause_when_running = []
+
+[caption]
+# AI captions are optional. To enable them, set enabled = true and configure
+# server_cmd, model_path and mmproj_path (see config.example.toml); they need
+# llama-server and a GGUF vision model.
+enabled = false
+
+[enrich]
+# Semantic search is optional and needs an OpenAI-compatible embeddings endpoint.
+enabled = false

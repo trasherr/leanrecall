@@ -15,6 +15,29 @@ while CPU/GPU usage is low, then shut their model server down and exit.
 Everything stays on the machine. The HTTP server binds loopback only, requires
 a per-install token, validates `Host`/`Origin`, and sends no CORS headers.
 
+## Install and run (Windows)
+
+1. Download **`LeanRecall-Setup-0.1.0.exe`** from the
+   [Releases](https://github.com/trasherr/leanrecall/releases/latest) page and
+   double-click it. No admin rights, Rust toolchain, or other runtime is
+   needed.
+2. Click **Install**. The installer copies the app to
+   `%LOCALAPPDATA%\Programs\LeanRecall`, creates a working `config.toml`, and
+   adds **LeanRecall** shortcuts to the Desktop and Start Menu.
+3. Keep **"Run LeanRecall now"** checked on the finish page (or double-click
+   the **LeanRecall** shortcut later). It starts the background daemon and
+   opens <http://127.0.0.1:8083/> in your default browser.
+
+That's it - screen capture starts automatically, and the page updates as
+frames are indexed. AI captions and semantic search are optional and off by
+default; to enable them, edit `config.toml` in the install folder and restart
+from the shortcut (see `config.example.toml` for the available options).
+
+To uninstall, run **Uninstall LeanRecall** from the Start Menu (or Windows
+Settings > Apps). Your `config.toml` is kept, so settings survive a reinstall;
+delete `%LOCALAPPDATA%\LeanRecall` manually if you also want to remove captured
+history.
+
 ## Features
 
 - **Change-gated capture** - 64x36 luma signature compared over an 8x8 tile
@@ -60,23 +83,23 @@ Cargo.toml            workspace (release profile tuned for size)
 Binaries: `leanrecalld.exe` (daemon), `caption.exe`, `enrich.exe`. Size-tuned
 release builds in the verified setup are roughly 3.7 MB, 3.6 MB and 2.5 MB.
 
-## Download (prebuilt)
+## Prebuilt downloads
 
-Download the latest Windows x64 package from the
+All release files are on the
 [Releases](https://github.com/trasherr/leanrecall/releases/latest) page:
-`leanrecall-v0.1.0-windows-x64.zip` contains `leanrecalld.exe`, `caption.exe`,
-`enrich.exe`, `config.example.toml`, `README.md` and `install.cmd`. The
-binaries are self-contained and need no Rust toolchain or installer runtime.
 
-1. Extract the zip, then double-click `install.cmd` (installs to
-   `%LOCALAPPDATA%\Programs\LeanRecall`, or set `LEANRECALL_INSTALL_DIR` to
-   choose another folder). You can also run the exes directly from the
-   extracted folder without installing.
-2. Edit `config.toml` in the install folder if needed: paths in the example
-   config are relative to that folder, model files are optional, and AI
-   captions can be turned off with `[caption].enabled = false`.
-3. Run `leanrecalld.exe --config config.toml` and open
-   <http://127.0.0.1:8083/>.
+- `LeanRecall-Setup-0.1.0.exe` - **recommended**: the installer described
+  above (per-user, no admin rights, shortcuts and uninstaller included).
+- `leanrecall-v0.1.0-windows-x64.zip` - portable copy with the three
+  executables, `config.example.toml`, `README.md`, `install.cmd` and the
+  launcher script. Extract it and double-click `install.cmd` (set
+  `LEANRECALL_INSTALL_DIR` to choose the target folder), or run
+  `leanrecalld.exe --config config.toml` directly from the extracted folder.
+- Individual self-contained binaries: `leanrecalld.exe`, `caption.exe`,
+  `enrich.exe`.
+
+The binaries need no Rust toolchain or runtime; they only use standard Windows
+DLLs.
 
 ## Requirements
 
