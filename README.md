@@ -60,6 +60,24 @@ Cargo.toml            workspace (release profile tuned for size)
 Binaries: `leanrecalld.exe` (daemon), `caption.exe`, `enrich.exe`. Size-tuned
 release builds in the verified setup are roughly 3.7 MB, 3.6 MB and 2.5 MB.
 
+## Download (prebuilt)
+
+Download the latest Windows x64 package from the
+[Releases](https://github.com/trasherr/leanrecall/releases/latest) page:
+`leanrecall-v0.1.0-windows-x64.zip` contains `leanrecalld.exe`, `caption.exe`,
+`enrich.exe`, `config.example.toml`, `README.md` and `install.cmd`. The
+binaries are self-contained and need no Rust toolchain or installer runtime.
+
+1. Extract the zip, then double-click `install.cmd` (installs to
+   `%LOCALAPPDATA%\Programs\LeanRecall`, or set `LEANRECALL_INSTALL_DIR` to
+   choose another folder). You can also run the exes directly from the
+   extracted folder without installing.
+2. Edit `config.toml` in the install folder if needed: paths in the example
+   config are relative to that folder, model files are optional, and AI
+   captions can be turned off with `[caption].enabled = false`.
+3. Run `leanrecalld.exe --config config.toml` and open
+   <http://127.0.0.1:8083/>.
+
 ## Requirements
 
 - Windows 10/11 x64.
