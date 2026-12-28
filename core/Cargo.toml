@@ -1,0 +1,44 @@
+[package]
+name = "leanrecall-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared config, storage, search and platform helpers for LeanRecall"
+
+[dependencies]
+anyhow = "1"
+blake3 = "=1.5.5"
+chrono = { version = "=0.4.38", default-features = false, features = ["clock", "std"] }
+directories = "=5.0.1"
+# Pin transitive crates that moved to newer editions/toolchains. indexmap is
+# pulled in by toml's default features; 2.2.x is the last line for Rust 1.76.
+indexmap = "=2.2.6"
+# ahash 0.8.12+ moved to getrandom 0.3+ (edition 2024); pin the older line.
+ahash = "=0.8.11"
+# Exact pins below keep the dependency graph buildable on Rust 1.76 (the
+# workspace's MSRV); newer releases of some crates require newer compilers.
+getrandom = { version = "=0.2.15", features = ["std"] }
+rusqlite = { version = "=0.31.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "=0.8.19"
+tracing = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.58.0", features = [
+  "Win32_Foundation",
+  "Win32_System_JobObjects",
+  "Win32_Security",
+  "Win32_System_Power",
+  "Win32_System_Performance",
+  "Win32_System_ProcessStatus",
+  "Win32_System_RemoteDesktop",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "=3.10.1"

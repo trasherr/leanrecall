@@ -1,0 +1,183 @@
+# LeanRecall example configuration.
+#
+# Copy to `config.toml` next to `leanrecalld.exe` (or pass `--config <path>`).
+# Every key is optional: missing keys keep their built-in defaults. Relative
+# paths (data_dir, model_path, mmproj_path) resolve against this file's folder.
+# Every table and key is listed below; delete what you do not need.
+
+# ---------------------------------------------------------------------------
+# [server] - localhost-only UI + API
+# ---------------------------------------------------------------------------
+[server]
+# Loopback port for the web UI and API (binds 127.0.0.1 only). Default: 8083.
+port = 8083
+
+# ---------------------------------------------------------------------------
+# [capture] - how often screenshots are taken and when capture is suppressed
+# ---------------------------------------------------------------------------
+[capture]
+# Delay between capture ticks in milliseconds. Minimum 250. Default: 2000.
+interval_ms = 2000
+# Pause capturing after this long with no keyboard/mouse input (0 disables).
+# Default: 300000 (5 min).
+idle_pause_ms = 300000
+# Capture anyway after this long without a kept frame (0 disables), so a
+# slowly-changing screen (clock, cursor blink) still gets snapshotted.
+# Default: 600.
+force_every_s = 600
+# Capture every monitor instead of only the monitor with the foreground window.
+all_monitors = false
+# Start paused (the UI can still resume, or POST /api/resume).
+pause_on_start = false
+# Process names that are never captured. Supports `*` wildcards, case-insensitive.
+denylist_apps = ["KeePass.exe", "KeePassXC.exe", "1Password.exe", "Bitwarden.exe", "LastPass.exe"]
+# Window titles containing any of these substrings are never captured.
+denylist_title_contains = ["incognito", "inprivate", "private browsing", "private window"]
+
+# ---------------------------------------------------------------------------
+# [gate] - cheap "did the screen change?" change detector
+# ---------------------------------------------------------------------------
+[gate]
+# Per-tile mean-luma delta (0-255) that counts as a changed tile. Default: 6.
+tile_delta = 6
+# Number of changed tiles (out of a 8x8 grid over the 64x36 signature) needed
+# to treat the frame as new. Default: 2.
+min_tiles_changed = 2
+
+# ---------------------------------------------------------------------------
+# [storage] - where data lives, image quality and retention
+# ---------------------------------------------------------------------------
+[storage]
+# Data directory (db, token, images/, logs/). Empty = %LOCALAPPDATA%\LeanRecall.
+# Relative paths resolve against this config file's folder.
+data_dir = ""
+# Lossy WebP quality, 10-95. Default: 70.
+webp_quality = 70.0
+# Longest edge in pixels for stored screenshots (0 = keep native resolution).
+# Larger frames are downscaled proportionally before WebP encoding, which cuts
+# disk use on 1440p/4K displays. OCR and change detection still use the
+# full-resolution capture. Values are clamped to 320-16384. Default: 1920.
+max_image_edge = 1920
+# Delete screenshot files older than this many days (0 = keep forever).
+keep_images_days = 30
+# Delete frame rows, OCR text, captions and vectors older than this (0 = forever).
+keep_text_days = 180
+# Cap for the images directory; oldest images are removed first (0 = no cap).
+max_gb = 5.0
+
+# ---------------------------------------------------------------------------
+# [ocr] - text extraction with the built-in Windows OCR engine
+# ---------------------------------------------------------------------------
+[ocr]
+enabled = true
+# "windows" (Windows.Media.Ocr) or "none".
+backend = "windows"
+# Optional BCP-47 language tag (e.g. "en-US"). Empty = user profile languages.
+language = ""
+
+# ---------------------------------------------------------------------------
+# [caption] - optional VLM caption worker ("AI description" search)
+# ---------------------------------------------------------------------------
+[caption]
+# Set to false to disable the caption worker entirely.
+enabled = true
+# Let leanrecalld start the caption worker while the user is idle on AC power.
+auto_spawn = true
+# Command that starts a local OpenAI-compatible llama.cpp server.
+server_cmd = "llama-server"
+# Extra arguments appended when starting the server, e.g. ["--chat-template", "gemma"].
+extra_args = []
+# Model weights and multimodal projector (relative to this config file).
+model_path = "models/vlm.gguf"
+mmproj_path = "models/vlm-mmproj.gguf"
+# Label stored on each caption; only this model's captions are searched.
+model_name = "vlm"
+# Optional model name sent in the request body. llama-server ignores it;
+# Ollama's OpenAI-compatible endpoint requires it, e.g. "qwen2.5vl:3b".
+model = ""
+# Port of the local inference server (127.0.0.1).
+port = 8089
+# GPU layers: 0 = CPU only; raise to use the GPU during idle batches.
+n_gpu_layers = 0
+# Context size passed to llama-server.
+ctx = 2048
+# true: the worker starts server_cmd and stops it on exit.
+# false: the worker expects a server already running on `port`.
+manage_server = true
+# Seconds to wait for /health after starting the server.
+server_start_timeout_s = 120
+# Per-caption HTTP request timeout in seconds.
+request_timeout_s = 300
+# Hourly caption budget across all caption workers; 0 = unlimited.
+max_per_hour = 120
+# Long side (px) screenshots are downscaled to before sending to the model.
+max_image_px = 768
+# Maximum tokens generated per caption.
+max_tokens = 80
+# Minimum user idle time before the worker may run.
+idle_min_ms = 120000
+# Only run while on AC power.
+require_ac = true
+# Prompt sent with every screenshot.
+prompt = "Describe the main objects, colors and scene in this screenshot in one or two factual sentences. Do not guess brand names or text you cannot clearly see."
+# Frames with fewer OCR characters than this are "sparse" (candidates).
+sparse_text_chars = 80
+# Frames whose change gate saw at least this many changed tiles are a "big change".
+big_change_tiles = 12
+# Apps whose image-heavy pages are worth captioning.
+imagey_apps = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "Photos.exe", "msedgewebview2.exe"]
+# Failed attempts before a job is parked (state 2) instead of retried forever.
+max_tries = 2
+
+# ---------------------------------------------------------------------------
+# [load_gate] - keep compute-heavy workers away from games/editing/busy apps
+# ---------------------------------------------------------------------------
+[load_gate]
+# Set to false to disable load-based gating (idle/AC/lock gates still apply).
+enabled = true
+# Workers may start only while effective CPU usage is below this percent.
+# Effective usage = total system usage minus LeanRecall's own processes
+# (daemon, workers and the inference server they start). Default: 30.
+max_cpu_pct = 30
+# Same, for total GPU engine utilization (PDH GPU Engine counters).
+# If the GPU counter is unavailable it is treated as unknown and ignored.
+max_gpu_pct = 30
+# Hysteresis for a running worker: it stops once usage rises above
+# max + hysteresis (default 30 + 10 = 40%), avoiding start/stop churn.
+hysteresis_pct = 10
+# Rolling-average window in seconds (1-60). Usage is sampled every second.
+sample_s = 5
+# Process names that suppress heavy workers while any of them is running.
+# Case-insensitive; `*` and `?` wildcards are supported. Example:
+# pause_when_running = ["blender.exe", "DaVinci Resolve.exe", "Adobe Premiere Pro.exe"]
+pause_when_running = []
+
+# ---------------------------------------------------------------------------
+# [enrich] - optional embedding worker (semantic fallback in search)
+# ---------------------------------------------------------------------------
+[enrich]
+# Disabled by default; semantic search only activates when enabled with a
+# reachable OpenAI-compatible embeddings endpoint.
+enabled = false
+# Let leanrecalld start the enrich worker while the user is idle on AC power.
+auto_spawn = true
+# OpenAI-compatible embeddings endpoint (local http:// only).
+endpoint = "http://127.0.0.1:8090/v1/embeddings"
+# Model name sent in the request body.
+model = "text-embedding"
+# Label stored with vectors; only this label's vectors are searched.
+model_name = "default"
+# Optional bearer token for the endpoint.
+api_key = ""
+# Number of frames embedded per request.
+batch_size = 16
+# OCR text is truncated to this many characters before embedding.
+max_chars = 2000
+# HTTP timeout for embedding requests, in seconds.
+timeout_s = 120
+# Minimum user idle time before the worker may run.
+idle_min_ms = 120000
+# Only run while on AC power.
+require_ac = true
+# Failed attempts before a job is parked.
+max_tries = 2

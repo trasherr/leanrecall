@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.pdb
+.DS_Store
+/bench/out/
+/bench/testset/frames/
+/bench/results.csv
+/bench/captions_*.json
+/models/
+/.leanrecall/
+*.log
+__pycache__/

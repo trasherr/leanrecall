@@ -1,0 +1,5 @@
+[
+  {"q": "blue shoes", "expect": ["frame_017.webp"]},
+  {"q": "bar chart red and blue", "expect": ["frame_042.webp", "frame_043.webp"]},
+  {"q": "photo of a mountain lake", "expect": ["frame_005.webp"]}
+]

@@ -1,0 +1,17 @@
+[package]
+name = "enrich"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional LeanRecall worker: embeds OCR text for semantic-search fallback while the user is idle"
+
+[[bin]]
+name = "enrich"
+path = "src/main.rs"
+
+[dependencies]
+leanrecall-core = { path = "../core" }
+anyhow = "1"
+rusqlite = { version = "=0.31.0", features = ["bundled"] }
+tracing = "0.1"
+tracing-subscriber = { version = "=0.3.19", features = ["env-filter"] }

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>LeanRecall</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" id="brand-link" aria-label="LeanRecall home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M20 20l-4.2-4.2"></path>
+            <path d="M11 8v3.2l2 1.3"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Lean<span class="accent">Recall</span></span>
+      </a>
+
+      <form id="search-form" class="search" role="search" autocomplete="off">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M20 20l-4.2-4.2"></path>
+          </svg>
+        </span>
+        <input id="search-input" type="search" name="q" placeholder="Search what you saw — error codes, paths, “blue shoes”…"
+               aria-label="Search your screen history" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+        <div class="modes" role="group" aria-label="Search mode">
+          <button type="button" class="mode is-active" data-mode="all" aria-pressed="true">All</button>
+          <button type="button" class="mode" data-mode="text" aria-pressed="false">Text</button>
+          <button type="button" class="mode" data-mode="visual" aria-pressed="false">Visual</button>
+        </div>
+      </form>
+
+      <div class="status-area">
+        <div id="status-pill" class="pill pill-neutral" title="Connecting to the daemon…" role="status" aria-live="polite">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="status-text">Connecting…</span>
+        </div>
+        <button id="pause-btn" class="btn btn-ghost" type="button" disabled title="Pause or resume capture">
+          <span id="pause-label">Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Days and privacy">
+        <section class="side-block">
+          <h2 class="side-title">Days</h2>
+          <ul id="day-list" class="day-list" aria-label="Days with captured frames"></ul>
+          <p id="day-list-empty" class="side-empty" hidden>No frames captured yet.</p>
+        </section>
+
+        <section class="side-block privacy">
+          <h2 class="side-title">Privacy &amp; footprint</h2>
+          <p id="privacy-note" class="privacy-note">Everything stays on this computer.</p>
+          <dl class="footprint">
+            <div><dt>Frames</dt><dd id="stat-frames">–</dd></div>
+            <div><dt>Screenshots</dt><dd id="stat-images">–</dd></div>
+            <div><dt>Storage</dt><dd id="stat-storage">–</dd></div>
+            <div><dt>AI descriptions</dt><dd id="stat-captions">–</dd></div>
+          </dl>
+          <p id="worker-line" class="tiny"></p>
+          <p class="tiny data-line" id="data-line"></p>
+        </section>
+      </aside>
+
+      <main class="main" id="main">
+        <!-- Timeline -->
+        <section id="timeline-view" class="view" aria-labelledby="day-title">
+          <div class="view-head">
+            <div class="view-heading">
+              <h1 id="day-title">Today</h1>
+              <p id="day-meta" class="muted">Loading…</p>
+            </div>
+            <label class="app-filter" for="app-filter">
+              <span>App</span>
+              <select id="app-filter">
+                <option value="">All apps</option>
+              </select>
+            </label>
+          </div>
+          <div id="timeline-grid" class="grid" aria-live="polite"></div>
+          <div id="timeline-empty" class="empty" hidden>
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="14" width="48" height="34" rx="5"></rect>
+                <path d="M20 56h24M32 48v8"></path>
+                <path d="M22 27h20M22 34h12"></path>
+              </svg>
+            </div>
+            <h2 id="timeline-empty-title">Nothing captured yet</h2>
+            <p id="timeline-empty-text">Leave LeanRecall running while you work. New screens appear here whenever what’s on screen changes.</p>
+          </div>
+        </section>
+
+        <!-- Search -->
+        <section id="search-view" class="view" aria-labelledby="search-title" hidden>
+          <div class="view-head">
+            <div class="view-heading">
+              <h1 id="search-title">Search</h1>
+              <p id="search-meta" class="muted"></p>
+            </div>
+            <div id="search-chips" class="chips" aria-label="Search hints"></div>
+          </div>
+          <div id="search-results" class="results" aria-live="polite"></div>
+          <div id="search-empty" class="empty" hidden>
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="28" cy="28" r="16"></circle>
+                <path d="M54 54L40.5 40.5"></path>
+                <path d="M22 28h12M28 22v12"></path>
+              </svg>
+            </div>
+            <h2 id="search-empty-title">No matches found</h2>
+            <p id="search-empty-text">Try fewer or more general words, or a different search mode.</p>
+            <button class="btn btn-soft" type="button" data-action="search-all" id="search-all-btn" hidden>Search all modes</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Frame lightbox -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-backdrop" data-close="1"></div>
+    <div class="lb-panel" role="document">
+      <button id="lb-close" class="lb-icon lb-close" type="button" aria-label="Close (Esc)" title="Close (Esc)">×</button>
+
+      <div class="lb-content">
+        <figure class="lb-media">
+          <button id="lb-prev" class="lb-icon lb-prev" type="button" aria-label="Previous frame (Left arrow)" title="Previous (←)">‹</button>
+          <button id="lb-next" class="lb-icon lb-next" type="button" aria-label="Next frame (Right arrow)" title="Next (→)">›</button>
+          <img id="lb-image" alt="Captured screenshot" decoding="async">
+          <div id="lb-noimage" class="lb-noimage" hidden>
+            <svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="14" width="48" height="36" rx="5"></rect>
+              <path d="M12 20l40 24M52 20L12 44"></path>
+            </svg>
+            <p id="lb-noimage-text">Screenshot not available.</p>
+          </div>
+        </figure>
+
+        <aside class="lb-side">
+          <div class="lb-top">
+            <span id="lb-app" class="badge badge-app"></span>
+            <time id="lb-time" class="muted"></time>
+          </div>
+          <h2 id="lb-title" class="lb-title"></h2>
+          <div id="lb-badges" class="chips lb-badges"></div>
+
+          <section class="lb-section">
+            <div class="lb-section-head">
+              <h3>On screen (OCR)</h3>
+              <button id="lb-copy" class="btn btn-tiny" type="button">Copy text</button>
+            </div>
+            <pre id="lb-ocr" class="ocr" tabindex="0"></pre>
+            <p id="lb-ocr-empty" class="muted small" hidden></p>
+          </section>
+
+          <section class="lb-section" id="lb-caption-section">
+            <div class="lb-section-head">
+              <h3>AI description</h3>
+              <span class="badge badge-ai">AI</span>
+            </div>
+            <div id="lb-captions" class="captions"></div>
+            <p class="tiny caption-disclaimer">Generated by a small local vision model from the screenshot. It can miss details or be wrong — check the screenshot.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <div class="noscript">LeanRecall’s UI needs JavaScript. The API is still available at <code>/api/status</code> with your token.</div>
+  </noscript>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "candidate-a",
+    "cmd": ["llama-server", "-m", "models/a.gguf", "--mmproj", "models/a-mmproj.gguf", "--port", "8090", "-ngl", "0"],
+    "port": 8090
+  },
+  {
+    "name": "candidate-b",
+    "cmd": ["llama-server", "-m", "models/b.gguf", "--mmproj", "models/b-mmproj.gguf", "--port", "8090", "-ngl", "0"],
+    "port": 8090
+  }
+]

@@ -1,0 +1,47 @@
+[package]
+name = "leanrecalld"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "LeanRecall capture daemon: change-gated capture, OS OCR, FTS5 index and local web UI"
+
+[[bin]]
+name = "leanrecalld"
+path = "src/main.rs"
+
+[dependencies]
+leanrecall-core = { path = "../core" }
+anyhow = "1"
+axum = "=0.7.9"
+hyper-util = "=0.1.10"
+image = { version = "=0.25.1", default-features = false, features = ["png"] }
+rusqlite = { version = "=0.31.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "=1.40.0", features = ["rt-multi-thread", "macros", "time", "sync", "net", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "=0.3.19", features = ["env-filter"] }
+webp = "=0.3.1"
+xcap = "=0.0.14"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.58.0", features = [
+  "Media_Ocr",
+  "Foundation_Collections",
+  "Graphics_Imaging",
+  "Storage_Streams",
+  "Globalization",
+  "Win32_System_Com",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_SystemInformation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Power",
+  "Win32_System_RemoteDesktop",
+  "Win32_System_JobObjects",
+  "Win32_System_Threading",
+  "Win32_Foundation",
+] }
+
+[dev-dependencies]
+tempfile = "=3.10.1"
+tower = { version = "=0.5.2", features = ["util"] }

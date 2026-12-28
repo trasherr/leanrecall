@@ -1,0 +1,21 @@
+[package]
+name = "caption"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional LeanRecall worker: captions image-only frames with a small vision-language model while the user is idle"
+
+[[bin]]
+name = "caption"
+path = "src/main.rs"
+
+[dependencies]
+leanrecall-core = { path = "../core" }
+anyhow = "1"
+base64 = "=0.22.1"
+image = { version = "=0.25.1", default-features = false, features = ["webp", "jpeg"] }
+rusqlite = { version = "=0.31.0", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "=0.3.19", features = ["env-filter"] }

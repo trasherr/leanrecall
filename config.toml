@@ -1,0 +1,93 @@
+# LeanRecall configuration.
+# All available keys and defaults: config.example.toml.
+# Relative paths resolve against this file's folder (E:\Projects\UnRecall).
+
+[server]
+port = 8083
+
+[capture]
+interval_ms = 2000
+idle_pause_ms = 300000
+force_every_s = 600
+all_monitors = false
+pause_on_start = false
+denylist_apps = ["KeePass.exe", "KeePassXC.exe", "1Password.exe", "Bitwarden.exe", "LastPass.exe"]
+denylist_title_contains = ["incognito", "inprivate", "private browsing", "private window"]
+
+[gate]
+tile_delta = 6
+min_tiles_changed = 2
+
+[storage]
+# Empty = %LOCALAPPDATA%\LeanRecall
+data_dir = ""
+webp_quality = 70.0
+# Longest edge for stored screenshots; larger frames are downscaled
+# proportionally before WebP encoding (0 = keep native resolution).
+max_image_edge = 1920
+keep_images_days = 30
+keep_text_days = 180
+max_gb = 5.0
+
+[ocr]
+enabled = true
+backend = "windows"
+language = ""
+
+[load_gate]
+# Shared by the caption and enrich workers: they only start while effective
+# CPU and GPU usage are below these limits (own processes excluded).
+enabled = true
+max_cpu_pct = 30
+max_gpu_pct = 30
+# A running worker stops once usage is above max + hysteresis (40%).
+hysteresis_pct = 10
+# Rolling-average window in seconds.
+sample_s = 5
+# Optional process names (case-insensitive, * and ? wildcards) that block the
+# workers while running, e.g. ["blender.exe", "DaVinci Resolve.exe"].
+pause_when_running = []
+
+[caption]
+enabled = true
+auto_spawn = true
+# llama.cpp Vulkan build lives on F: and is not on PATH.
+server_cmd = "F:\\software\\llama-vulkan\\llama-server.exe"
+extra_args = []
+model_path = "models/Qwen3VL-4B-Instruct-Q4_K_M.gguf"
+mmproj_path = "models/mmproj-Qwen3VL-4B-Instruct-F16.gguf"
+# Label stored with captions and used by search; keep it stable.
+model_name = "qwen3vl-4b"
+port = 8089
+# RX 9060 XT (Vulkan): offload all layers.
+n_gpu_layers = 99
+ctx = 2048
+manage_server = true
+# First run may compile Vulkan shaders; allow extra time.
+server_start_timeout_s = 300
+request_timeout_s = 300
+max_per_hour = 120
+max_image_px = 768
+max_tokens = 80
+# Minimum user idle time before the worker may run (milliseconds). Lower this
+# temporarily (for example 15000) to test captions interactively sooner.
+idle_min_ms = 120000
+require_ac = true
+sparse_text_chars = 80
+big_change_tiles = 12
+imagey_apps = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "arc.exe", "Photos.exe", "msedgewebview2.exe"]
+max_tries = 2
+
+[enrich]
+enabled = false
+auto_spawn = true
+endpoint = "http://127.0.0.1:8090/v1/embeddings"
+model = "text-embedding"
+model_name = "default"
+api_key = ""
+batch_size = 16
+max_chars = 2000
+timeout_s = 120
+idle_min_ms = 120000
+require_ac = true
+max_tries = 2
